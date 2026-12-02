@@ -6,6 +6,7 @@ import {
   Activity,
   ArrowUpRight,
   CalendarDays,
+  Calculator,
   Bot,
   ChartNoAxesCombined,
   CheckCheck,
@@ -51,6 +52,7 @@ import {
 import { BriefingPage } from "./pages/BriefingPage";
 import { AutomationPage } from "./pages/AutomationPage";
 import { AssignmentPage } from "./pages/AssignmentPage";
+import DealAnalyzerPage from "./pages/DealAnalyzerPage";
 const DraftsPage = lazy(() => import("./pages/DraftsPage"));
 const TemplatesPage = lazy(() => import("./pages/TemplatesPage"));
 const SkipTracePage = lazy(() => import("./pages/SkipTracePage"));
@@ -71,6 +73,7 @@ const navigation = [
   { label: "CRM & AI", path: "/crm", icon: Bot },
   { label: "Automation", path: "/automation", icon: Workflow },
   { label: "Assignments", path: "/assignment", icon: Target },
+  { label: "Deal Analyzer", path: "/deal-analyzer", icon: Calculator },
   { label: "Settings", path: "/settings", icon: Settings2 },
   { label: "Draft Queue", path: "/drafts", icon: MessageSquareText },
   { label: "Templates", path: "/templates", icon: FileText },
@@ -468,6 +471,7 @@ function Workspace({ onLogout }: { onLogout?: () => void }) {
               <Route path="/crm" element={<CrmQueuePage />} />
               <Route path="/automation" element={<AutomationPage />} />
               <Route path="/assignment" element={<AssignmentPage />} />
+              <Route path="/deal-analyzer" element={<DealAnalyzerPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/drafts" element={<DraftsPage />} />
               <Route path="/templates" element={<TemplatesPage />} />

@@ -457,3 +457,61 @@ Project source: MIT (`LICENSE`). Third-party libraries and public REsimpli/Groq 
 ## Rebuild and verify this release archive
 
 After rebuilding/testing the UI, `python scripts/package_release.py` creates the public source + prebuilt UI ZIP and a SHA-256 checksum. It intentionally excludes every DB/snapshot/private environment/password file, dependencies and old logs. `python scripts/test_release.py --report docs/release-smoke-results.json` verifies the included file hashes and boots the extracted code in a path with spaces against a fresh, isolated, authenticated zero-seller DB. Both commands use the installed backend interpreter (`.venv\Scripts\python.exe` on Windows); no company source DB is used. Use `--replace` only when deliberately rebuilding an existing release ZIP. See [executed verification and remaining limits](docs/VERIFICATION.md).
+
+## Deal Analyzer + Google Sheets (merged 1.7)
+
+Two repositories now run as one application:
+
+- **`JasonWade45/ACQ-GreenseedTX`** — this tree: the CRM, the daily queue, reviewed imports and the workspace design.
+- **`JasonWade45/Deal-analysis`** — the deterministic underwriting engine, called *Deal Analyzer v2.5*.
+
+The merge keeps the workspace's design (one navigation, one stylesheet, one data folder) and takes the
+analyzer's strategy: `MAO = ARV × rule% − repairs − assignment fee`, an opening offer a cushion below it,
+and a walk-away that is the MAO. Nothing in that calculation is produced by a language model.
+
+New screen: **Deal Analyzer** (`/deal-analyzer`).
+
+| Layer | What it does |
+| --- | --- |
+| 1 — Deterministic calculator | ARV, repairs, MAO, opening, target, walk-away, spread at asking and the offer ladder. |
+| 2 — Auto ARV and rehab | Reads the seller's own words: sqft, price mentions, comps, debt, roof/HVAC age, kitchen, foundation, plumbing, cleanout, pool. |
+| 3 — Seller playbooks | Six seller types with tone, lead terms, the objection that is coming and the angle, plus regional market modes (National, DFW, Atlanta, South Florida). |
+| Extras kept | Deal score, listing-vs-cash seller net sheet, itemised rehab breakdown. |
+
+Not ported: the browser speech-recognition live call whisperer and the Gemini key path. Dictation is a
+separate decision with its own microphone/privacy story; the deterministic layers above do not need it.
+
+### The pipeline sheet
+
+The seller pipeline in **Google Sheets** is read live through Google's public CSV export, so the sheet only
+has to be shared as *Anyone with the link — Viewer*:
+
+```
+GOOGLE_SHEET_ID=https://docs.google.com/spreadsheets/d/16_FoNeD89NFIxoa1H23tukevtRWLBFF95HoG17XSG2g/edit
+GOOGLE_SHEET_PIPELINE_TAB=Sheet1
+GOOGLE_SHEET_ANALYSIS_TAB=Deal Analysis
+```
+
+- `GET /api/sheets/pipeline` returns the rows with canonical columns (`Full name`, `Phone number`,
+  `Property street address`, `Asking price`, `Lead status`, `Follow-up date`, `Notes`) and a computed summary.
+- `POST /api/sheets/pipeline/import` turns the tab into a normal **Import Center** batch: mapping, duplicates and
+  approval are unchanged, so nothing reaches a lead without a person.
+- `POST /api/sheets/underwriting` returns the deterministic numbers; `POST /api/sheets/underwriting/push` writes
+  one reviewed row through an Apps Script webhook.
+
+Writing to a Google Sheet needs OAuth, and this repository stores no Google credentials. Deploy a small Apps
+Script web app instead, then set `GOOGLE_SHEET_WEBHOOK_URL` to its `/exec` URL:
+
+```javascript
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  const sheet = SpreadsheetApp.getActive().getSheetByName(body.tab || 'Deal Analysis');
+  sheet.appendRow([new Date(), body.address, body.arv, body.repairs, body.mao,
+                   body.opening, body.asking, body.notes]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(
+    ContentService.MimeType.JSON);
+}
+```
+
+Notes: the sheet's own banner figures are hand-typed, so the app computes its summary from the rows it reads.
+`GOOGLE_SHEET_ID` defaults to the shared pipeline above; clear it to disable the screen's sheet panel.

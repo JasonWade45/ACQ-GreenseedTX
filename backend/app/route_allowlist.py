@@ -21,6 +21,7 @@ COVERED_PREFIXES = (
     "/api/checklists",
     "/api/grok/suggestions",
     "/api/dashboard/integrations",
+    "/api/sheets",
 )
 
 DECLARED = frozenset(
@@ -56,6 +57,13 @@ DECLARED = frozenset(
         ("GET", "/api/leads/{lead_id}/grok/advice"),
         # Cards and widgets.
         ("GET", "/api/dashboard/integrations"),
+        # Google Sheet: status and the underwriting preview are local; the read routes
+        # fetch the published CSV, and the push route calls the owner's Apps Script webhook.
+        ("GET", "/api/sheets/status"),
+        ("GET", "/api/sheets/pipeline"),
+        ("POST", "/api/sheets/pipeline/import"),
+        ("POST", "/api/sheets/underwriting"),
+        ("POST", "/api/sheets/underwriting/push"),
     }
 )
 
@@ -70,6 +78,9 @@ OUTBOUND = frozenset(
         ("POST", "/api/leads/{lead_id}/grok/followup"),
         ("POST", "/api/leads/{lead_id}/grok/checklist"),
         ("POST", "/api/leads/{lead_id}/grok/advice"),
+        ("GET", "/api/sheets/pipeline"),
+        ("POST", "/api/sheets/pipeline/import"),
+        ("POST", "/api/sheets/underwriting/push"),
     }
 )
 
@@ -83,6 +94,9 @@ SCOPE = {
     ("POST", "/api/leads/{lead_id}/grok/followup"): "one AI call, draft only",
     ("POST", "/api/leads/{lead_id}/grok/checklist"): "one AI call, suggestions only",
     ("POST", "/api/leads/{lead_id}/grok/advice"): "one AI call, advice only",
+    ("GET", "/api/sheets/pipeline"): "read the published pipeline CSV export",
+    ("POST", "/api/sheets/pipeline/import"): "read the published pipeline CSV export",
+    ("POST", "/api/sheets/underwriting/push"): "append one row through the owner's webhook",
 }
 
 

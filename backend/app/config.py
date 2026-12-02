@@ -109,6 +109,13 @@ class Settings(BaseSettings):
     grok_expected_tokens_in: int = Field(default=1200, ge=1)
     grok_expected_tokens_out: int = Field(default=500, ge=1)
     grok_expected_daily_calls: int = Field(default=10, ge=0, le=500)
+    # The hand-edited seller pipeline sheet. Reads go through Google's public CSV export,
+    # so the sheet only has to be shared as "anyone with the link can view". Writing needs
+    # OAuth, which this repository never stores: an Apps Script web app URL is the bridge.
+    google_sheet_id: str = "16_FoNeD89NFIxoa1H23tukevtRWLBFF95HoG17XSG2g"
+    google_sheet_pipeline_tab: str = "Sheet1"
+    google_sheet_analysis_tab: str = "Deal Analysis"
+    google_sheet_webhook_url: str = Field(default="", repr=False)
     max_upload_mb: int = 25
     max_import_rows: int = 50000
     backup_enabled: bool = True

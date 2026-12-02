@@ -2178,3 +2178,142 @@ main:focus {
     color: #fff;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Deal Analyzer — ported from Deal Analyzer v2.5 into this stylesheet, so the
+   calculator reads as part of the workspace instead of a second application.
+   -------------------------------------------------------------------------- */
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 21px 20px;
+}
+.analyzer-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 18px;
+  padding: 18px 21px 6px;
+}
+.analyzer-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+  padding: 18px 21px;
+}
+.analyzer-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid #e3edda;
+  border-radius: 10px;
+  background: #fff;
+  padding: 12px 14px;
+}
+.analyzer-cell > span {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.analyzer-cell > strong {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  color: var(--dark);
+}
+.analyzer-cell > small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.analyzer-cell.locked {
+  background: #f1f7f2;
+  border-color: #cfe3d4;
+}
+.analyzer-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.analyzer-ladder > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-left: 3px solid var(--green);
+  padding: 2px 0 2px 12px;
+}
+.analyzer-ladder span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.analyzer-ladder strong {
+  font-size: 18px;
+  color: var(--dark);
+}
+.analyzer-ladder small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.analyzer-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  margin: 18px 0;
+}
+.analyzer-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #d7e7dc;
+  border-radius: 10px;
+  background: #f1f7f2;
+  padding: 12px 14px;
+  color: var(--green);
+}
+.analyzer-score > div {
+  display: flex;
+  flex-direction: column;
+}
+.analyzer-score span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.analyzer-score strong {
+  font-size: 22px;
+  color: var(--dark);
+}
+.analyzer-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.analyzer-notes > div {
+  display: flex;
+  gap: 10px;
+  color: var(--green);
+}
+.analyzer-notes p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.analyzer-notes strong {
+  color: #22402f;
+}
+@media (max-width: 1000px) {
+  .analyzer-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .analyzer-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .analyzer-inputs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
