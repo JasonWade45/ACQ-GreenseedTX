@@ -27,6 +27,9 @@ release/
 /dist/
 *.spec.bak
 
+# Downloaded helper binaries (cloudflared for START-ONLINE.cmd).
+/tools/
+
 # Runtime markers / local data (never commit)
 .secrets_migrated
 backend/uploads/

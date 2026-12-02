@@ -75,6 +75,10 @@ sudo ufw allow 8010/tcp     # Linux
 
 Everything stays on your own network: no port is opened on the internet, nothing is uploaded, and the app still refuses unauthenticated requests. Full Arabic guide: [docs/DESKTOP_LAN_AR.md](docs/DESKTOP_LAN_AR.md).
 
+### Reach it from the internet without a hosting account
+
+`START-ONLINE.cmd` starts the same local app and then opens a free Cloudflare quick tunnel to it, printing a public `https://…trycloudflare.com` link plus the access password. No account, no card, no router port and no firewall rule: the tunnel dials outbound. The link is random and changes on every run, and it only works while the window stays open — the data still lives in `data/acquisitions.db` on this computer. Arabic guide: [docs/ONLINE_TUNNEL_AR.md](docs/ONLINE_TUNNEL_AR.md).
+
 ### Windows scripts moved to `legacy/windows`
 
 Deployment is Linux-only by decision ([docs/DEPLOY_SERVER_AR.md](docs/DEPLOY_SERVER_AR.md)). The old tunnel, updater and merge helpers now live in [legacy/windows](legacy/windows/README.md) and are **archived, not supported**; `START-ACQ.cmd` replaced `START-WINDOWS.cmd`. The merge of two legacy databases is documented in [docs/UNIFIED_MERGE.md](docs/UNIFIED_MERGE.md).
