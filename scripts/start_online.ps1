@@ -39,6 +39,18 @@ if (-not (Test-Path $Python)) {
 $Logs = Join-Path $Root "logs"
 if (-not (Test-Path $Logs)) { New-Item -ItemType Directory -Force -Path $Logs | Out-Null }
 
+# When something fails, the reason is in a log file. Print it here so the person
+# does not have to open the file themselves, and so the message can be sent along.
+function Show-LogTail([string]$Path, [int]$Lines = 25) {
+    if (-not (Test-Path $Path)) { return }
+    $tail = @()
+    try { $tail = Get-Content -Path $Path -Tail $Lines -ErrorAction SilentlyContinue } catch { return }
+    if (-not $tail) { return }
+    Write-Host ""
+    Write-Host "--- $Path" -ForegroundColor Yellow
+    foreach ($line in $tail) { Write-Host "  $line" }
+}
+
 # ---------------------------------------------------------------- password
 # The tunnel makes the app reachable from the internet, so a password must exist.
 # It is generated once into .env and reused on later runs.
@@ -82,8 +94,14 @@ if (Test-Health $Port) {
         if (Test-Health $Port) { $ready = $true; break }
     }
     if (-not $ready) {
+        $code = "still running"
+        if ($AppProcess -and $AppProcess.HasExited) { $code = "exit code $($AppProcess.ExitCode)" }
         if ($AppProcess -and -not $AppProcess.HasExited) { Stop-Process -Id $AppProcess.Id -Force -ErrorAction SilentlyContinue }
-        Stop-WithMessage "The app did not answer on port $Port. Read logs\online-app.err.log, or try another port: START-ONLINE.cmd 8011"
+        Write-Host ""
+        Write-Host "The app stopped before answering ($code)." -ForegroundColor Red
+        Show-LogTail $AppErr
+        Show-LogTail $AppOut
+        Stop-WithMessage "The app did not answer on port $Port. The reason is printed above, or try another port: START-ONLINE.cmd 8011"
     }
 }
 
@@ -130,7 +148,9 @@ for ($i = 0; $i -lt 90; $i++) {
 if (-not $PublicUrl) {
     if ($Cf -and -not $Cf.HasExited) { Stop-Process -Id $Cf.Id -Force -ErrorAction SilentlyContinue }
     if ($AppProcess -and -not $AppProcess.HasExited) { Stop-Process -Id $AppProcess.Id -Force -ErrorAction SilentlyContinue }
-    Stop-WithMessage "cloudflared did not report a public link. Read logs\cloudflared.log for the reason."
+    Show-LogTail $CfErr
+    Show-LogTail $CfOut
+    Stop-WithMessage "cloudflared did not report a public link. The reason is printed above."
 }
 
 Write-Host ""

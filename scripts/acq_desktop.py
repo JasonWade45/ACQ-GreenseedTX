@@ -67,7 +67,24 @@ __all__ = [
 ]
 
 
+def make_console_safe() -> None:
+    """Print anything without dying on Windows code pages.
+
+    When START-ONLINE starts this program, its output goes to a log file, and
+    Windows then encodes text with the machine's ANSI code page (cp1252, cp1256,
+    ...) instead of UTF-8. The QR code's block characters and some dashes are not
+    in those code pages, so a single print() raised UnicodeEncodeError and the
+    server never started. UTF-8 with errors="replace" keeps every run alive.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    make_console_safe()
     parser = argparse.ArgumentParser(description="Run Acquisitions Assistant locally and reach it from any device")
     parser.add_argument("--port", type=int, default=int(os.environ.get("APP_PORT", "8010")))
     parser.add_argument(
