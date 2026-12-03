@@ -357,6 +357,13 @@ Run from project root; on Windows use `.\.venv\Scripts\python.exe` instead of `.
 
 Backup uses SQLite's consistent backup API, checks integrity and refuses to overwrite. Do not raw-copy a running WAL database. Treat imports, exports and backups as confidential seller data; use restricted OS permissions, full-disk encryption and encrypted offline backups.
 
+After an import, tidy the workspace before trusting any report (hand-edited sheets spell the same status two ways). It reports gaps and only rewrites status spellings; it never invents a follow-up date, price or address:
+
+```bash
+.venv/bin/python scripts/tidy_workspace.py            # report only
+.venv/bin/python scripts/tidy_workspace.py --apply    # normalise status spellings
+```
+
 **Stop all app/scheduler instances before restoring** a trusted backup:
 
 ```bash
